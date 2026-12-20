@@ -7,25 +7,25 @@
       rel="icon"
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪄</text></svg>"
     />
-    <title>Reflow — SQL formatter that reads SQL, not lines</title>
+    <title>ReFlow</title>
     <meta
       name="description"
-      content="Format SQL in your browser. Reflow reads SQL as tokens, not lines, so it rebuilds clean, indented SQL even from a one-line export. Nothing is uploaded."
+      content="Format crammed single-line SQL in your browser. Reflow tokenizes queries and rebuilds clean, indented statements locally with no uploads."
     />
     <link rel="canonical" href="https://nishantmajhi.github.io/ReFlow/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Reflow" />
-    <meta property="og:title" content="Reflow — SQL formatter that reads SQL, not lines" />
+    <meta property="og:title" content="ReFlow" />
     <meta
       property="og:description"
-      content="Paste SQL that lost its line breaks, get it back one clause per line with keywords in the case you choose. Runs entirely in your browser."
+      content="Paste crammed single-line SQL and get back clean, indented statements in your chosen keyword case. Runs entirely in your browser."
     />
     <meta property="og:url" content="https://nishantmajhi.github.io/ReFlow/" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Reflow — SQL formatter that reads SQL, not lines" />
+    <meta name="twitter:title" content="ReFlow" />
     <meta
       name="twitter:description"
-      content="Paste SQL that lost its line breaks, get it back one clause per line with keywords in the case you choose. Runs entirely in your browser."
+      content="Paste crammed single-line SQL and get back clean, indented statements in your chosen keyword case. Runs entirely in your browser."
     />
     <script type="application/ld+json">
       {
@@ -33,7 +33,7 @@
         "@type": "WebApplication",
         "name": "Reflow",
         "url": "https://nishantmajhi.github.io/ReFlow/",
-        "description": "Format SQL in your browser. Reflow reads SQL as tokens, not lines, so it rebuilds clean, indented SQL even from a one-line export. Nothing is uploaded.",
+        "description": "Format crammed single-line SQL in your browser. Reflow tokenizes queries and rebuilds clean, indented statements locally with no uploads.",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Any",
         "browserRequirements": "Requires JavaScript",
@@ -42,126 +42,210 @@
       }
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Symbols+2&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./css/style.css" />
   </head>
   <body>
-    <div class="wrap">
-      <header>
-        <h1>
-          Your formatter choked.<br />This one
-          <span class="accent">reads SQL</span>, not lines.
-        </h1>
-        <div class="eyebrow">Not Just Another RegEx Logic</div>
-        <p class="lede">
-          Reflow actually parses the statement structure, so it rebuilds clean,
-          indented SQL even when there isn't a single newline to work from.
-        </p>
-      </header>
+    <div class="shell">
+      <div class="fold-input">
+        <header class="topbar">
+          <h1 class="wordmark">ReFlow</h1>
 
-      <div class="toolbar">
-        <div class="control-group">
-          <span class="control-label">Case</span>
-          <div class="case-toggle" id="caseToggle">
-            <button data-case="upper" class="active">UPPER</button>
-            <button data-case="lower">lower</button>
+          <div class="dock" role="toolbar" aria-label="Formatting options">
+          <div class="dock-group dock-case">
+            <span class="dock-label">Case</span>
+            <div
+              class="pill-switch"
+              id="caseToggle"
+              role="group"
+              aria-label="Keyword case"
+            >
+              <button type="button" data-case="upper" class="active">
+                UPPER
+              </button>
+              <button type="button" data-case="lower">lower</button>
+            </div>
+          </div>
+
+          <div class="dock-divider" aria-hidden="true"></div>
+
+          <div class="dock-group dock-indent">
+            <span class="dock-label">Indent</span>
+            <div
+              class="pill-switch"
+              id="indentCharSeg"
+              role="group"
+              aria-label="Indent character"
+            >
+              <button type="button" data-char="space" class="active">
+                Spaces
+              </button>
+              <button type="button" data-char="tab">Tabs</button>
+            </div>
+            <div
+              class="pill-stepper"
+              id="indentSizeStepper"
+              role="group"
+              aria-label="Indent size"
+            >
+              <button
+                type="button"
+                data-dir="-1"
+                aria-label="Decrease indent size"
+              >
+                &minus;
+              </button>
+              <span class="value" id="indentSizeValue">4</span>
+              <button
+                type="button"
+                data-dir="1"
+                aria-label="Increase indent size"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <div class="dock-divider" aria-hidden="true"></div>
+
+          <div class="dock-group dock-gap" title="Blank lines between statements">
+            <span class="dock-label">Gap</span>
+            <div
+              class="pill-stepper"
+              id="blankLinesStepper"
+              role="group"
+              aria-label="Blank lines between statements"
+            >
+              <button
+                type="button"
+                data-dir="-1"
+                aria-label="Decrease blank lines"
+              >
+                &minus;
+              </button>
+              <span class="value" id="blankLinesValue">1</span>
+              <button
+                type="button"
+                data-dir="1"
+                aria-label="Increase blank lines"
+              >
+                +
+              </button>
+            </div>
           </div>
         </div>
+        </header>
 
-        <div class="control-group">
-          <span class="control-label">Indent</span>
-          <div class="seg" id="indentCharSeg">
-            <button data-char="space" class="active">Spaces</button>
-            <button data-char="tab">Tabs</button>
-          </div>
-          <div class="stepper" id="indentSizeStepper">
-            <button data-dir="-1" aria-label="Decrease indent size">−</button>
-            <span class="value" id="indentSizeValue">4</span>
-            <button data-dir="1" aria-label="Increase indent size">+</button>
-          </div>
-        </div>
-
-        <div class="control-group">
-          <span class="control-label">Blank lines between statements</span>
-          <div class="stepper" id="blankLinesStepper">
-            <button data-dir="-1" aria-label="Decrease blank lines">−</button>
-            <span class="value" id="blankLinesValue">1</span>
-            <button data-dir="1" aria-label="Increase blank lines">+</button>
-          </div>
-        </div>
-
-        <div class="toolbar-spacer"></div>
-
-        <button class="format-btn" id="formatBtn">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.4"
-            stroke-linecap="round"
-          >
-            <path d="M5 12h14M5 6h9M5 18h6" />
-          </svg>
-          Format
-        </button>
-      </div>
-
-      <div class="editors">
-        <div class="pane before">
+        <section class="pane pane-raw" aria-label="Raw SQL input">
           <div class="pane-head">
-            <span class="pane-title"><span class="pip"></span>Before</span>
-            <span class="pane-meta" id="beforeMeta">0 lines</span>
+            <div class="pane-id">
+              <span class="pane-title">Raw SQL</span>
+              <span class="pane-meta empty" id="beforeMeta"></span>
+            </div>
+            <div class="pane-actions">
+              <input
+                type="file"
+                id="fileInput"
+                accept=".sql,.txt,text/plain,application/sql"
+                hidden
+              />
+              <button
+                type="button"
+                class="icon-pill"
+                id="uploadBtn"
+                aria-label="Upload .sql file"
+                title="Upload .sql file"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 15V4" />
+                  <path d="M7.5 8.5L12 4l4.5 4.5" />
+                  <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+                </svg>
+                <span class="icon-label-wrap"><span class="icon-label">Upload</span></span>
+              </button>
+              <button
+                type="button"
+                class="ghost-pill is-sample"
+                id="clearBtn"
+                title="Load sample SQL"
+              >
+                Use Sample
+              </button>
+            </div>
           </div>
           <textarea
             id="input"
+            autofocus
             spellcheck="false"
-            placeholder="Paste your SQL here - single-line, mangled, or otherwise unformattable..."
+            aria-label="Raw SQL input"
+            placeholder="Paste SQL here (single-line dumps, logs, DDL, DML)..."
           ></textarea>
-        </div>
+          <div class="bridge is-hidden" id="formatBridge">
+            <button
+              type="button"
+              class="format-btn"
+              id="formatBtn"
+              title="Format SQL (Ctrl+Enter)"
+              disabled
+            >
+              <span>Format</span>
+              <span class="arrow" aria-hidden="true">&#x1F863;</span>
+            </button>
+          </div>
+        </section>
+      </div>
 
-        <div class="pane after">
+      <div class="fold-output" id="formattedPane">
+        <section class="pane pane-formatted" aria-label="Formatted SQL output">
           <div class="pane-head">
-            <span class="pane-title"><span class="pip"></span>After</span>
-            <span class="pane-meta" id="afterMeta">0 lines</span>
+            <div class="pane-id">
+              <span class="pane-title">Formatted</span>
+              <span class="pane-meta empty" id="afterMeta"></span>
+            </div>
+            <div class="pane-actions">
+              <button
+                type="button"
+                class="icon-pill"
+                id="downloadBtn"
+                aria-label="Download .sql file"
+                title="Download .sql file"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 4v11" />
+                  <path d="M7.5 10.5L12 15l4.5-4.5" />
+                  <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+                </svg>
+                <span class="icon-label-wrap"><span class="icon-label">Download</span></span>
+              </button>
+              <button type="button" class="copy-btn" id="copyBtn">
+                Copy SQL
+              </button>
+            </div>
           </div>
           <pre class="output-code" id="output" tabindex="0"></pre>
-          <div class="pane-foot">
-            <button class="copy-btn" id="copyBtn">Copy formatted SQL</button>
-          </div>
-        </div>
+        </section>
       </div>
-
-      <div class="anatomy" id="anatomy">
-        <div class="anatomy-title">What just happened</div>
-        <div class="anatomy-body" id="anatomyBody"></div>
-      </div>
-
-      <p class="footnote">
-        <strong>How this differs from a find-and-replace formatter:</strong>
-        Reflow tokenizes the input - strings, quoted identifiers, comments,
-        operators, parentheses - before deciding where anything goes. That's
-        what lets it tell a real <code>CREATE TABLE</code> apart from a comment
-        that happens to mention one, break each row of a multi-row
-        <code>VALUES</code> list onto its own line, and keep
-        <code>SELECT</code>, <code>FROM</code>, and <code>WHERE</code>
-        as siblings instead of nesting them deeper and deeper. It's a
-        best-effort parser for standard SQL dialects (MySQL, PostgreSQL, SQL
-        Server, SQLite) - not a full grammar - so unusual vendor syntax may
-        format imperfectly.
-      </p>
-
-      <p class="footnote">
-        <strong>Nothing you paste leaves your browser.</strong> Formatting runs
-        entirely in client-side JavaScript - there's no server, no upload, no
-        network request. You can paste production schemas or real data and
-        reload this file from disk later with the same result.
-      </p>
     </div>
-
-    <footer class="page-footer">Brought you by Manish Majhi x Claude</footer>
 
     <script src="./js/parser.js"></script>
     <script src="./js/script.js"></script>

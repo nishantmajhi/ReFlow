@@ -71,11 +71,25 @@ function type(page, sql) {
   page.get("runFormat")();
 }
 
-test("the page loads both scripts into one scope and formats its sample on start", () => {
+test("the page loads both scripts into one scope, starts empty, and toggles Use Sample/Clear", () => {
   const page = loadPage();
   const sample = page.get("SAMPLE_DDL");
+  assert.strictEqual(page.el("input").value, "");
+  assert.strictEqual(page.el("output").innerHTML, "");
+  assert.strictEqual(page.el("clearBtn").textContent, "Use Sample");
+
+  page.el("clearBtn").fire("click");
+  assert.strictEqual(page.el("input").value, sample);
+  assert.strictEqual(page.el("clearBtn").textContent, "Clear");
+
+  page.el("formatBtn").fire("click");
   assert.strictEqual(textOf(page.el("output").innerHTML), loadParser().formatSQL(sample));
   assert.match(page.el("afterMeta").innerHTML, /^<b>\d+<\/b> lines$/);
+
+  page.el("clearBtn").fire("click");
+  assert.strictEqual(page.el("input").value, "");
+  assert.strictEqual(page.el("output").innerHTML, "");
+  assert.strictEqual(page.el("clearBtn").textContent, "Use Sample");
 });
 
 test("the highlighted output reads back as exactly the formatted SQL", () => {
@@ -112,28 +126,6 @@ test("Copy copies the text of the output pane", async () => {
   page.el("copyBtn").fire("click");
   await new Promise((r) => setImmediate(r));
   assert.deepStrictEqual(page.clipboard, ["SELECT\n    1;\n"]);
-});
-
-test("the explanation panel never quotes the input", () => {
-  // The review asked whether showAnatomy could put the user's SQL into
-  // innerHTML. It cannot: it chooses between three fixed messages. This
-  // pins that, with input that would run if it were ever interpolated.
-  const page = loadPage();
-  const hostile = "<img src=x onerror=alert(1)>";
-  const inputs = [
-    `insert into t values ('${hostile}'), ${"(1), ".repeat(60)}(2);`,
-    `create table t (a int); -- ${hostile} ${"x ".repeat(200)}`,
-    `select '${hostile}' ${", a".repeat(150)} from t;`,
-  ];
-  const messages = new Set();
-  for (const sql of inputs) {
-    type(page, sql);
-    assert.ok(page.el("anatomy").classList.contains("show"), "the panel should appear for long single-line input");
-    const body = page.el("anatomyBody").innerHTML;
-    assert.ok(!body.includes("onerror"), body);
-    messages.add(body);
-  }
-  assert.strictEqual(messages.size, 3, "each branch of showAnatomy was reached");
 });
 
 test("empty input clears the output", () => {

@@ -70,7 +70,10 @@ const DRIVER = `
   function read(name) {
     results.push({ name: name, text: document.getElementById("output").textContent });
   }
-  read("the sample loaded on start");
+  read("empty on start");
+  document.getElementById("clearBtn").click();
+  document.getElementById("formatBtn").click();
+  read("the sample via Sample button");
   var cases = window.__cases;
   Object.keys(cases).forEach(function (name) {
     document.getElementById("input").value = cases[name];
@@ -144,7 +147,10 @@ function main() {
   const sample = JSON.parse(
     fs.readFileSync(path.join(ROOT, "js", "script.js"), "utf8").match(/const SAMPLE_DDL = (".*");/)[1],
   );
-  const expected = { "the sample loaded on start": formatSQL(sample) };
+  const expected = {
+    "empty on start": "",
+    "the sample via Sample button": formatSQL(sample),
+  };
   for (const [name, sql] of Object.entries(CASES)) expected[name] = formatSQL(sql);
 
   // The staging directory holds a Chrome profile, about 11 MB; remove it.

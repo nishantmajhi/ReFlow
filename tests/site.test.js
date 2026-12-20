@@ -39,12 +39,10 @@ function link(rel) {
   return found[0].match(/\bhref="([^"]*)"/)[1];
 }
 
-test("the page declares its language and a title that says what it is", () => {
+test("the page declares its language and title", () => {
   assert.match(html, /<html lang="en">/);
   const title = decode(head.match(/<title>([^<]*)<\/title>/)[1]);
-  assert.match(title, /^Reflow\b/);
-  assert.match(title, /SQL formatter/i);
-  assert.ok(title.length <= 60, `title is ${title.length} characters`);
+  assert.strictEqual(title, "ReFlow");
 });
 
 test("the description says what the tool does, at a length search results show", () => {
